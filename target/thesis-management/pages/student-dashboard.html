@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord Étudiant — ThèsePro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">📚</div>
+                <span class="sidebar-brand">ThèsePro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Navigation</div>
+                <a class="nav-item active" data-page="dashboard" onclick="showSection('dashboard')">
+                    <span class="nav-icon">🏠</span> Tableau de bord
+                </a>
+                <a class="nav-item" data-page="deposit" onclick="showSection('deposit')">
+                    <span class="nav-icon">📤</span> Déposer une thèse
+                </a>
+                <a class="nav-item" data-page="mytheses" onclick="showSection('mytheses')">
+                    <span class="nav-icon">📄</span> Mes thèses
+                </a>
+                <a class="nav-item" data-page="plagiarism" onclick="showSection('plagiarism')">
+                    <span class="nav-icon">🛡️</span> Vérification plagiat
+                </a>
+                <a class="nav-item" data-page="defenses" onclick="showSection('defenses')">
+                    <span class="nav-icon">📅</span> Mes soutenances
+                </a>
+                <a class="nav-item" data-page="archive" onclick="showSection('archive')">
+                    <span class="nav-icon">🗂️</span> Archive
+                </a>
+                <a class="nav-item" data-page="notifications" onclick="showSection('notifications')">
+                    <span class="nav-icon">🔔</span> Notifications
+                    <span class="nav-badge hidden" id="notif-badge">0</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-avatar">E</div>
+                    <div class="user-details">
+                        <div class="user-name" id="sidebar-user-name">Étudiant</div>
+                        <div class="user-role" id="sidebar-user-role">Étudiant</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">🚪 Déconnexion</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="top-header">
+                <div>
+                    <div class="page-title" id="header-title">Tableau de bord</div>
+                    <div class="page-subtitle">Bienvenue sur votre espace étudiant</div>
+                </div>
+                <div class="header-actions">
+                    <button class="notif-btn" onclick="showSection('notifications')">
+                        🔔 <span class="notif-dot hidden" id="notif-dot"></span>
+                    </button>
+                    <button class="btn btn-primary btn-sm" onclick="showSection('deposit')">+ Déposer</button>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- DASHBOARD SECTION -->
+                <section id="section-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card" style="--stat-color: #6366f1">
+                            <span class="stat-icon">📄</span>
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-label">Thèses soumises</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color: #f59e0b">
+                            <span class="stat-icon">⏳</span>
+                            <div class="stat-value" id="stat-review">0</div>
+                            <div class="stat-label">En révision</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color: #10b981">
+                            <span class="stat-icon">✅</span>
+                            <div class="stat-value" id="stat-approved">0</div>
+                            <div class="stat-label">Approuvées</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color: #8b5cf6">
+                            <span class="stat-icon">📅</span>
+                            <div class="stat-value" id="stat-defenses">0</div>
+                            <div class="stat-label">Soutenances</div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">📄 Mes thèses récentes</span>
+                            <button class="btn btn-primary btn-sm" onclick="showSection('deposit')">+ Nouvelle
+                                thèse</button>
+                        </div>
+                        <div class="card-body" id="recent-theses">
+                            <div class="empty-state">
+                                <div class="empty-icon">📭</div>
+                                <div class="empty-text">Aucune thèse déposée</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DEPOSIT SECTION -->
+                <section id="section-deposit" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">📤 Déposer une thèse ou mémoire</span>
+                        </div>
+                        <div class="card-body">
+                            <form id="deposit-form" onsubmit="handleDeposit(event)">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                                    <div class="form-group">
+                                        <label class="form-label">Titre *</label>
+                                        <input type="text" id="dep-titre" class="form-input"
+                                            placeholder="Titre de votre thèse" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Domaine</label>
+                                        <input type="text" id="dep-domaine" class="form-input"
+                                            placeholder="Informatique, Médecine...">
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:16px">
+                                    <label class="form-label">Résumé</label>
+                                    <textarea id="dep-resume" class="form-input" rows="4"
+                                        placeholder="Résumé de votre travail..." style="resize:vertical"></textarea>
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                                    <div class="form-group">
+                                        <label class="form-label">Mots-clés</label>
+                                        <input type="text" id="dep-mots" class="form-input"
+                                            placeholder="IA, Machine Learning, ...">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Année</label>
+                                        <input type="number" id="dep-annee" class="form-input" placeholder="2024"
+                                            min="2000" max="2030">
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:24px">
+                                    <label class="form-label">Fichier (PDF, DOC, DOCX)</label>
+                                    <div class="upload-zone" id="upload-zone"
+                                        onclick="document.getElementById('dep-file').click()">
+                                        <div class="upload-icon">📁</div>
+                                        <div class="upload-text">Cliquez ou glissez votre fichier ici</div>
+                                        <div class="upload-hint">PDF, DOC, DOCX — Max 50 MB</div>
+                                        <div id="file-name" style="margin-top:10px;color:#818cf8;font-weight:500"></div>
+                                    </div>
+                                    <input type="file" id="dep-file" accept=".pdf,.doc,.docx" style="display:none"
+                                        onchange="onFileSelect(this)">
+                                </div>
+                                <div id="deposit-error" class="alert alert-error hidden" style="margin-bottom:16px">
+                                </div>
+                                <button type="submit" class="btn btn-primary" id="deposit-btn">
+                                    📤 Soumettre la thèse
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MY THESES SECTION -->
+                <section id="section-mytheses" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">📄 Mes thèses</span>
+                            <button class="btn btn-secondary btn-sm" onclick="loadMyTheses()">🔄 Actualiser</button>
+                        </div>
+                        <div id="my-theses-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PLAGIARISM SECTION -->
+                <section id="section-plagiarism" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">🛡️ Vérification de plagiat</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group" style="margin-bottom:16px">
+                                <label class="form-label">Sélectionner une thèse</label>
+                                <select id="plag-thesis-select" class="form-input form-select">
+                                    <option value="">-- Choisir une thèse --</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="launchPlagiarismCheck()">🔍 Lancer la
+                                vérification</button>
+                            <div id="plagiarism-result" style="margin-top:24px"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DEFENSES SECTION -->
+                <section id="section-defenses" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">📅 Mes soutenances</span></div>
+                        <div id="defenses-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ARCHIVE SECTION -->
+                <section id="section-archive" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">🗂️ Archive des thèses</span></div>
+                        <div class="card-body">
+                            <div class="search-bar">
+                                <input type="text" class="search-input" id="archive-search"
+                                    placeholder="Rechercher par titre, domaine, mots-clés...">
+                                <button class="btn btn-primary" onclick="searchArchive()">🔍 Rechercher</button>
+                            </div>
+                            <div id="archive-results">
+                                <div class="empty-state">
+                                    <div class="empty-icon">🗂️</div>
+                                    <div class="empty-text">Lancez une recherche</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS SECTION -->
+                <section id="section-notifications" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">🔔 Notifications</span></div>
+                        <div id="notifications-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const user = getUser();
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        // Setup sidebar
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar('dashboard');
+            loadDashboard();
+        });
+
+        function showSection(name) {
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${name}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+            const titles = { dashboard: 'Tableau de bord', deposit: 'Déposer une thèse', mytheses: 'Mes thèses', plagiarism: 'Vérification plagiat', defenses: 'Mes soutenances', archive: 'Archive', notifications: 'Notifications' };
+            document.getElementById('header-title').textContent = titles[name] || name;
+
+            if (name === 'mytheses') loadMyTheses();
+            if (name === 'plagiarism') loadPlagiarismTheses();
+            if (name === 'defenses') loadDefenses();
+            if (name === 'notifications') loadNotifications();
+        }
+
+        async function loadDashboard() {
+            try {
+                const theses = await api.theses.getByStudent(user.id);
+                document.getElementById('stat-total').textContent = theses.length;
+                document.getElementById('stat-review').textContent = theses.filter(t => t.status === 'UNDER_REVIEW').length;
+                document.getElementById('stat-approved').textContent = theses.filter(t => t.status === 'APPROVED').length;
+
+                const defenses = await api.defenses.getAll();
+                document.getElementById('stat-defenses').textContent = defenses.length;
+
+                const recent = theses.slice(0, 5);
+                if (recent.length === 0) return;
+                document.getElementById('recent-theses').innerHTML = `
+                <table class="data-table">
+                    <thead><tr><th>Titre</th><th>Domaine</th><th>Statut</th><th>Directeur</th></tr></thead>
+                    <tbody>${recent.map(t => `
+                        <tr>
+                            <td><strong>${t.titre}</strong></td>
+                            <td>${t.domaine || '—'}</td>
+                            <td>${statusBadge(t.status)}</td>
+                            <td>${t.directorNom || '<span style="color:var(--text-muted)">Non assigné</span>'}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+            } catch (e) { showToast('Erreur chargement dashboard', 'error'); }
+        }
+
+        function onFileSelect(input) {
+            const file = input.files[0];
+            if (file) document.getElementById('file-name').textContent = '📎 ' + file.name;
+        }
+
+        async function handleDeposit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('deposit-btn');
+            const errorEl = document.getElementById('deposit-error');
+            errorEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Envoi en cours...';
+
+            try {
+                const formData = new FormData();
+                formData.append('titre', document.getElementById('dep-titre').value);
+                formData.append('resume', document.getElementById('dep-resume').value);
+                formData.append('motsCles', document.getElementById('dep-mots').value);
+                formData.append('domaine', document.getElementById('dep-domaine').value);
+                formData.append('annee', document.getElementById('dep-annee').value);
+                const file = document.getElementById('dep-file').files[0];
+                if (file) formData.append('file', file);
+
+                await api.theses.deposit(formData);
+                showToast('Thèse soumise avec succès !', 'success');
+                document.getElementById('deposit-form').reset();
+                document.getElementById('file-name').textContent = '';
+                showSection('mytheses');
+            } catch (e) {
+                errorEl.textContent = e.message;
+                errorEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📤 Soumettre la thèse';
+            }
+        }
+
+        async function loadMyTheses() {
+            const container = document.getElementById('my-theses-list');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const theses = await api.theses.getByStudent(user.id);
+                if (theses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Aucune thèse déposée</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Titre</th><th>Domaine</th><th>Année</th><th>Statut</th><th>Directeur</th><th>Actions</th></tr></thead>
+                <tbody>${theses.map(t => `<tr>
+                    <td><strong>${t.titre}</strong><br><small style="color:var(--text-muted)">${t.motsCles || ''}</small></td>
+                    <td>${t.domaine || '—'}</td>
+                    <td>${t.annee || '—'}</td>
+                    <td>${statusBadge(t.status)}</td>
+                    <td>${t.directorNom || '<span style="color:var(--text-muted)">Non assigné</span>'}</td>
+                    <td><div style="display:flex;gap:6px">
+                        ${t.fileName ? `<a href="${api.theses.downloadUrl(t.id)}" class="btn btn-secondary btn-sm" download>⬇️</a>` : ''}
+                        <button class="btn btn-secondary btn-sm" onclick="checkPlagiarismForThesis(${t.id})">🛡️</button>
+                    </div></td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur de chargement</div></div>'; }
+        }
+
+        async function loadPlagiarismTheses() {
+            const select = document.getElementById('plag-thesis-select');
+            try {
+                const theses = await api.theses.getByStudent(user.id);
+                select.innerHTML = '<option value="">-- Choisir une thèse --</option>' +
+                    theses.map(t => `<option value="${t.id}">${t.titre}</option>`).join('');
+            } catch (e) { }
+        }
+
+        async function launchPlagiarismCheck() {
+            const id = document.getElementById('plag-thesis-select').value;
+            if (!id) { showToast('Sélectionnez une thèse', 'error'); return; }
+            const result = document.getElementById('plagiarism-result');
+            result.innerHTML = '<div class="empty-state"><div class="spinner"></div><div class="empty-text" style="margin-top:12px">Vérification en cours...</div></div>';
+            try {
+                await api.theses.checkPlagiarism(id);
+                setTimeout(() => loadPlagiarismReport(id), 3000);
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function checkPlagiarismForThesis(id) {
+            showSection('plagiarism');
+            await loadPlagiarismTheses();
+            document.getElementById('plag-thesis-select').value = id;
+            await launchPlagiarismCheck();
+        }
+
+        async function loadPlagiarismReport(id) {
+            const result = document.getElementById('plagiarism-result');
+            try {
+                const report = await api.theses.getPlagiarismReport(id);
+                const score = report.similarityScore || 0;
+                const level = score < 20 ? 'low' : score < 50 ? 'medium' : 'high';
+                const levelLabel = score < 20 ? '✅ Faible' : score < 50 ? '⚠️ Modéré' : '❌ Élevé';
+                result.innerHTML = `
+                <div class="plagiarism-score">
+                    <div class="score-circle ${level}">
+                        <div class="score-value">${score.toFixed(1)}%</div>
+                        <div class="score-label">Similarité</div>
+                    </div>
+                    <div style="font-size:1.1rem;font-weight:600;margin-bottom:8px">${levelLabel}</div>
+                    <div style="color:var(--text-muted);font-size:0.85rem">Mots analysés: ${report.totalWords} | Mots similaires: ${report.matchedWords}</div>
+                    ${report.details ? `<div class="alert alert-info" style="margin-top:16px;text-align:left;white-space:pre-line">${report.details}</div>` : ''}
+                </div>`;
+            } catch (e) {
+                result.innerHTML = '<div class="alert alert-info">Rapport en cours de génération, réessayez dans quelques instants.</div>';
+            }
+        }
+
+        async function loadDefenses() {
+            const container = document.getElementById('defenses-list');
+            try {
+                const defenses = await api.defenses.getAll();
+                if (defenses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Aucune soutenance planifiée</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Thèse</th><th>Date</th><th>Heure</th><th>Salle</th><th>Statut</th></tr></thead>
+                <tbody>${defenses.map(d => `<tr>
+                    <td><strong>${d.thesisTitre}</strong></td>
+                    <td>${d.dateDefense}</td>
+                    <td>${d.heureDebut || '—'}</td>
+                    <td>${d.salle || '—'}</td>
+                    <td>${statusBadge(d.status)}</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur de chargement</div></div>'; }
+        }
+
+        async function searchArchive() {
+            const q = document.getElementById('archive-search').value;
+            const container = document.getElementById('archive-results');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const theses = await api.theses.getArchive(q);
+                if (theses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Aucun résultat</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Titre</th><th>Auteur</th><th>Domaine</th><th>Année</th><th>Statut</th><th>Fichier</th></tr></thead>
+                <tbody>${theses.map(t => `<tr>
+                    <td><strong>${t.titre}</strong><br><small style="color:var(--text-muted)">${t.motsCles || ''}</small></td>
+                    <td>${t.studentNom}</td>
+                    <td>${t.domaine || '—'}</td>
+                    <td>${t.annee || '—'}</td>
+                    <td>${statusBadge(t.status)}</td>
+                    <td>${t.fileName ? `<a href="${api.theses.downloadUrl(t.id)}" class="btn btn-secondary btn-sm" download>⬇️</a>` : '—'}</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur de recherche</div></div>'; }
+        }
+
+        async function loadNotifications() {
+            const container = document.getElementById('notifications-list');
+            try {
+                const notifs = await api.notifications.getAll();
+                if (notifs.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-text">Aucune notification</div></div>';
+                    return;
+                }
+                container.innerHTML = `<div style="padding:16px;display:flex;flex-direction:column;gap:10px">${notifs.map(n => `
+                <div style="padding:14px 16px;border-radius:10px;background:${n.read ? 'rgba(255,255,255,0.02)' : 'rgba(99,102,241,0.08)'};border:1px solid ${n.read ? 'var(--border)' : 'rgba(99,102,241,0.2)'};display:flex;align-items:center;gap:12px">
+                    <span style="font-size:1.2rem">${n.type === 'SUCCESS' ? '✅' : n.type === 'ERROR' ? '❌' : n.type === 'WARNING' ? '⚠️' : 'ℹ️'}</span>
+                    <div style="flex:1">
+                        <div style="font-size:0.87rem;${n.read ? 'color:var(--text-secondary)' : 'font-weight:500'}">${n.message}</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px">${new Date(n.createdAt).toLocaleString('fr-FR')}</div>
+                    </div>
+                    ${!n.read ? `<button class="btn btn-secondary btn-sm" onclick="markRead(${n.id}, this)">Lu</button>` : ''}
+                </div>`).join('')}</div>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur de chargement</div></div>'; }
+        }
+
+        async function markRead(id, btn) {
+            await api.notifications.markAsRead(id);
+            btn.closest('div[style]').style.background = 'rgba(255,255,255,0.02)';
+            btn.remove();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration — ThèsePro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">⚙️</div>
+                <span class="sidebar-brand">ThèsePro Admin</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Administration</div>
+                <a class="nav-item active" data-page="dashboard" onclick="showSection('dashboard')"><span
+                        class="nav-icon">🏠</span> Vue d'ensemble</a>
+                <a class="nav-item" data-page="theses" onclick="showSection('theses')"><span class="nav-icon">📄</span>
+                    Toutes les thèses</a>
+                <a class="nav-item" data-page="users" onclick="showSection('users')"><span class="nav-icon">👥</span>
+                    Utilisateurs</a>
+                <a class="nav-item" data-page="assign" onclick="showSection('assign')"><span class="nav-icon">🔗</span>
+                    Assigner directeurs</a>
+                <a class="nav-item" data-page="defenses" onclick="showSection('defenses')"><span
+                        class="nav-icon">📅</span> Soutenances</a>
+                <a class="nav-item" data-page="archive" onclick="showSection('archive')"><span
+                        class="nav-icon">🗂️</span> Archive</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name" id="sidebar-user-name">Admin</div>
+                        <div class="user-role" id="sidebar-user-role">Administrateur</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">🚪 Déconnexion</button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="top-header">
+                <div>
+                    <div class="page-title" id="header-title">Vue d'ensemble</div>
+                    <div class="page-subtitle">Panneau d'administration</div>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- DASHBOARD -->
+                <section id="section-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card" style="--stat-color:#6366f1">
+                            <span class="stat-icon">📄</span>
+                            <div class="stat-value" id="stat-theses">0</div>
+                            <div class="stat-label">Total thèses</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color:#f59e0b">
+                            <span class="stat-icon">⏳</span>
+                            <div class="stat-value" id="stat-submitted">0</div>
+                            <div class="stat-label">Soumises</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color:#10b981">
+                            <span class="stat-icon">👥</span>
+                            <div class="stat-value" id="stat-users">0</div>
+                            <div class="stat-label">Utilisateurs</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color:#8b5cf6">
+                            <span class="stat-icon">📅</span>
+                            <div class="stat-value" id="stat-defenses">0</div>
+                            <div class="stat-label">Soutenances</div>
+                        </div>
+                    </div>
+                    <div class="content-card" style="margin-bottom:20px">
+                        <div class="card-header"><span class="card-title">📊 Détails globaux</span></div>
+                        <div class="card-body"
+                            style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;font-size:0.86rem">
+                            <div>Étudiants: <strong id="stat-students">0</strong></div>
+                            <div>Directeurs: <strong id="stat-directors">0</strong></div>
+                            <div>Jury: <strong id="stat-juries">0</strong></div>
+                            <div>Admins: <strong id="stat-admins">0</strong></div>
+                            <div>En révision: <strong id="stat-under-review">0</strong></div>
+                            <div>Approuvées: <strong id="stat-approved">0</strong></div>
+                            <div>Rejetées: <strong id="stat-rejected">0</strong></div>
+                            <div>Plagiat en attente: <strong id="stat-plag-pending">0</strong></div>
+                        </div>
+                    </div>
+                    <div class="content-card" style="margin-bottom:20px">
+                        <div class="card-header"><span class="card-title">📈 Visualisations</span></div>
+                        <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+                            <div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px">Répartition des rôles</div>
+                                <div id="chart-roles"></div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px">États des thèses</div>
+                                <div id="chart-theses"></div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px">Soutenances</div>
+                                <div id="chart-defenses"></div>
+                            </div>
+                            <div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px">Plagiat</div>
+                                <div id="chart-plagiarism"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">📄 Thèses récentes</span></div>
+                        <div id="dashboard-theses">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TOUTES LES THÈSES -->
+                <section id="section-theses" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">📄 Toutes les thèses</span>
+                            <div style="display:flex;gap:8px">
+                                <select id="filter-status" class="form-input form-select"
+                                    style="width:auto;padding:7px 12px;font-size:0.82rem" onchange="filterTheses()">
+                                    <option value="">Tous les statuts</option>
+                                    <option value="SUBMITTED">Soumis</option>
+                                    <option value="UNDER_REVIEW">En révision</option>
+                                    <option value="APPROVED">Approuvé</option>
+                                    <option value="REJECTED">Rejeté</option>
+                                    <option value="ARCHIVED">Archivé</option>
+                                </select>
+                                <button class="btn btn-secondary btn-sm" onclick="loadAllTheses()">🔄</button>
+                            </div>
+                        </div>
+                        <div id="all-theses-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- UTILISATEURS -->
+                <section id="section-users" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">👥 Gestion des utilisateurs</span>
+                            <div style="display:flex;gap:8px">
+                                <input id="user-search" class="form-input" placeholder="Nom ou email..."
+                                    style="width:220px;padding:7px 12px;font-size:0.82rem" oninput="loadUsers()">
+                                <select id="filter-role" class="form-input form-select"
+                                    style="width:auto;padding:7px 12px;font-size:0.82rem" onchange="loadUsers()">
+                                    <option value="">Tous les rôles</option>
+                                    <option value="STUDENT">Étudiants</option>
+                                    <option value="DIRECTOR">Directeurs</option>
+                                    <option value="JURY">Jury</option>
+                                    <option value="ADMIN">Admins</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body"
+                            style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;padding-top:0">
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">Nom</label>
+                                <input id="staff-nom" class="form-input" placeholder="Nom">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">Prénom</label>
+                                <input id="staff-prenom" class="form-input" placeholder="Prénom">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">Email</label>
+                                <input id="staff-email" class="form-input" placeholder="email@univ.edu">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">Mot de passe</label>
+                                <input id="staff-password" type="password" class="form-input"
+                                    placeholder="Minimum 8 caractères">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">Rôle</label>
+                                <div style="display:flex;gap:8px">
+                                    <select id="staff-role" class="form-input form-select">
+                                        <option value="DIRECTOR">DIRECTOR</option>
+                                        <option value="JURY">JURY</option>
+                                        <option value="ADMIN">ADMIN</option>
+                                    </select>
+                                    <button class="btn btn-primary btn-sm" onclick="createStaff()">+ Créer</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="users-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ASSIGNER DIRECTEURS -->
+                <section id="section-assign" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">🔗 Assigner un directeur à une thèse</span>
+                        </div>
+                        <div class="card-body">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+                                <div class="form-group">
+                                    <label class="form-label">Thèse (sans directeur)</label>
+                                    <select id="assign-thesis" class="form-input form-select">
+                                        <option value="">-- Choisir une thèse --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Directeur</label>
+                                    <select id="assign-director" class="form-input form-select">
+                                        <option value="">-- Choisir un directeur --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="assignDirector()">🔗 Assigner</button>
+                            <div id="assign-msg" style="margin-top:12px"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SOUTENANCES -->
+                <section id="section-defenses" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">📅 Gestion des soutenances</span>
+                            <button class="btn btn-primary btn-sm" onclick="openModal('schedule-modal')">+
+                                Planifier</button>
+                        </div>
+                        <div id="admin-defenses-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ARCHIVE -->
+                <section id="section-archive" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">🗂️ Archive</span></div>
+                        <div class="card-body">
+                            <div class="search-bar">
+                                <input type="text" class="search-input" id="archive-search" placeholder="Rechercher...">
+                                <button class="btn btn-primary" onclick="searchArchive()">🔍</button>
+                            </div>
+                            <div id="archive-results">
+                                <div class="empty-state">
+                                    <div class="empty-icon">🗂️</div>
+                                    <div class="empty-text">Lancez une recherche</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Defense Modal -->
+    <div class="modal-overlay" id="schedule-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">📅 Planifier une soutenance</span>
+                <button class="modal-close" onclick="closeModal('schedule-modal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom:14px">
+                    <label class="form-label">Thèse</label>
+                    <select id="sched-thesis" class="form-input form-select"></select>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" id="sched-date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Salle</label>
+                        <input type="text" id="sched-salle" class="form-input" placeholder="Amphi A">
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+                    <div class="form-group">
+                        <label class="form-label">Heure début</label>
+                        <input type="time" id="sched-debut" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Heure fin</label>
+                        <input type="time" id="sched-fin" class="form-input">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('schedule-modal')">Annuler</button>
+                <button class="btn btn-primary" onclick="scheduleDefense()">📅 Planifier</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const user = getUser();
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar('dashboard');
+            loadDashboard();
+        });
+
+        function showSection(name) {
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${name}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+            const titles = { dashboard: 'Vue d\'ensemble', theses: 'Toutes les thèses', users: 'Utilisateurs', assign: 'Assigner directeurs', defenses: 'Soutenances', archive: 'Archive' };
+            document.getElementById('header-title').textContent = titles[name] || name;
+            if (name === 'dashboard') loadDashboard();
+            if (name === 'theses') loadAllTheses();
+            if (name === 'users') loadUsers();
+            if (name === 'assign') loadAssignData();
+            if (name === 'defenses') loadAdminDefenses();
+        }
+
+        async function loadDashboard() {
+            try {
+                const [theses, users, defenses, overview] = await Promise.all([
+                    api.theses.getAll(),
+                    api.users.getAll(),
+                    api.defenses.getAll(),
+                    api.stats.overview().catch(() => null)
+                ]);
+
+                if (overview) {
+                    document.getElementById('stat-theses').textContent = overview.theses.total;
+                    document.getElementById('stat-submitted').textContent = overview.theses.submitted;
+                    document.getElementById('stat-users').textContent = overview.users.total;
+                    document.getElementById('stat-defenses').textContent = overview.defenses.total;
+                    document.getElementById('stat-students').textContent = overview.users.students;
+                    document.getElementById('stat-directors').textContent = overview.users.directors;
+                    document.getElementById('stat-juries').textContent = overview.users.juries;
+                    document.getElementById('stat-admins').textContent = overview.users.admins;
+                    document.getElementById('stat-under-review').textContent = overview.theses.underReview;
+                    document.getElementById('stat-approved').textContent = overview.theses.approved;
+                    document.getElementById('stat-rejected').textContent = overview.theses.rejected;
+                    document.getElementById('stat-plag-pending').textContent = overview.plagiarism.pending;
+                    renderStatsCharts(overview);
+                } else {
+                    document.getElementById('stat-theses').textContent = theses.length;
+                    document.getElementById('stat-submitted').textContent = theses.filter(t => t.status === 'SUBMITTED').length;
+                    document.getElementById('stat-users').textContent = users.length;
+                    document.getElementById('stat-defenses').textContent = defenses.length;
+                    document.getElementById('stat-students').textContent = users.filter(u => u.role === 'STUDENT').length;
+                    document.getElementById('stat-directors').textContent = users.filter(u => u.role === 'DIRECTOR').length;
+                    document.getElementById('stat-juries').textContent = users.filter(u => u.role === 'JURY').length;
+                    document.getElementById('stat-admins').textContent = users.filter(u => u.role === 'ADMIN').length;
+                    document.getElementById('stat-under-review').textContent = theses.filter(t => t.status === 'UNDER_REVIEW').length;
+                    document.getElementById('stat-approved').textContent = theses.filter(t => t.status === 'APPROVED').length;
+                    document.getElementById('stat-rejected').textContent = theses.filter(t => t.status === 'REJECTED').length;
+                    document.getElementById('stat-plag-pending').textContent = '—';
+
+                    renderStatsCharts({
+                        users: {
+                            students: users.filter(u => u.role === 'STUDENT').length,
+                            directors: users.filter(u => u.role === 'DIRECTOR').length,
+                            juries: users.filter(u => u.role === 'JURY').length,
+                            admins: users.filter(u => u.role === 'ADMIN').length
+                        },
+                        theses: {
+                            submitted: theses.filter(t => t.status === 'SUBMITTED').length,
+                            underReview: theses.filter(t => t.status === 'UNDER_REVIEW').length,
+                            approved: theses.filter(t => t.status === 'APPROVED').length,
+                            rejected: theses.filter(t => t.status === 'REJECTED').length,
+                            archived: theses.filter(t => t.status === 'ARCHIVED').length
+                        },
+                        defenses: {
+                            total: defenses.length,
+                            upcoming: defenses.filter(d => d.status !== 'COMPLETED' && d.status !== 'CANCELLED').length
+                        },
+                        plagiarism: {
+                            pending: 0,
+                            completed: 0
+                        }
+                    });
+                }
+
+                const container = document.getElementById('dashboard-theses');
+                if (theses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Aucune thèse</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Titre</th><th>Étudiant</th><th>Statut</th><th>Directeur</th></tr></thead>
+                <tbody>${theses.slice(0, 8).map(t => `<tr>
+                    <td><strong>${t.titre}</strong></td>
+                    <td>${t.studentNom}</td>
+                    <td>${statusBadge(t.status)}</td>
+                    <td>${t.directorNom || '<span style="color:var(--text-muted)">Non assigné</span>'}</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { showToast('Erreur chargement', 'error'); }
+        }
+
+        function renderStatsCharts(overview) {
+            const roleData = [
+                { label: 'Étudiants', value: overview.users.students, color: '#6366f1' },
+                { label: 'Directeurs', value: overview.users.directors, color: '#10b981' },
+                { label: 'Jury', value: overview.users.juries, color: '#f59e0b' },
+                { label: 'Admins', value: overview.users.admins, color: '#ef4444' }
+            ];
+
+            const thesisData = [
+                { label: 'Soumises', value: overview.theses.submitted, color: '#f59e0b' },
+                { label: 'En révision', value: overview.theses.underReview, color: '#3b82f6' },
+                { label: 'Approuvées', value: overview.theses.approved, color: '#10b981' },
+                { label: 'Rejetées', value: overview.theses.rejected, color: '#ef4444' },
+                { label: 'Archivées', value: overview.theses.archived, color: '#8b5cf6' }
+            ];
+
+            const defenseData = [
+                { label: 'Total', value: overview.defenses.total, color: '#6366f1' },
+                { label: 'À venir', value: overview.defenses.upcoming, color: '#10b981' }
+            ];
+
+            const plagiarismData = [
+                { label: 'En attente', value: overview.plagiarism.pending, color: '#f59e0b' },
+                { label: 'Complété', value: overview.plagiarism.completed, color: '#10b981' }
+            ];
+
+            document.getElementById('chart-roles').innerHTML = buildBars(roleData);
+            document.getElementById('chart-theses').innerHTML = buildBars(thesisData);
+            document.getElementById('chart-defenses').innerHTML = buildBars(defenseData);
+            document.getElementById('chart-plagiarism').innerHTML = buildBars(plagiarismData);
+        }
+
+        function buildBars(rows) {
+            const max = Math.max(1, ...rows.map(r => Number(r.value) || 0));
+            return rows.map(r => {
+                const v = Number(r.value) || 0;
+                const width = Math.round((v / max) * 100);
+                return `<div style="margin-bottom:10px">
+                    <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px;color:var(--text-secondary)">
+                        <span>${r.label}</span><strong>${v}</strong>
+                    </div>
+                    <div style="height:9px;background:rgba(255,255,255,0.08);border-radius:20px;overflow:hidden">
+                        <div style="height:100%;width:${width}%;background:${r.color};border-radius:20px;transition:width .35s ease"></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function loadAllTheses() {
+            const container = document.getElementById('all-theses-list');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const status = document.getElementById('filter-status').value;
+                const theses = await api.theses.getAll(status ? `?status=${status}` : '');
+                if (theses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Aucune thèse</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Titre</th><th>Étudiant</th><th>Domaine</th><th>Statut</th><th>Directeur</th><th>Actions</th></tr></thead>
+                <tbody>${theses.map(t => `<tr>
+                    <td><strong>${t.titre}</strong></td>
+                    <td>${t.studentNom}</td>
+                    <td>${t.domaine || '—'}</td>
+                    <td>${statusBadge(t.status)}</td>
+                    <td>${t.directorNom || '<span style="color:var(--text-muted)">Non assigné</span>'}</td>
+                    <td><div style="display:flex;gap:6px">
+                        ${t.fileName ? `<a href="${api.theses.downloadUrl(t.id)}" class="btn btn-secondary btn-sm" download>⬇️</a>` : ''}
+                        <button class="btn btn-danger btn-sm" onclick="archiveThesis(${t.id})">🗂️</button>
+                    </div></td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        function filterTheses() { loadAllTheses(); }
+
+        async function archiveThesis(id) {
+            if (!confirm('Archiver cette thèse ?')) return;
+            try {
+                await api.theses.updateStatus(id, 'ARCHIVED', '');
+                showToast('Thèse archivée', 'success');
+                loadAllTheses();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function loadUsers() {
+            const container = document.getElementById('users-list');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const role = document.getElementById('filter-role').value;
+                const q = (document.getElementById('user-search').value || '').toLowerCase().trim();
+                const users = await api.users.getAll(role);
+                const filtered = users.filter(u => {
+                    if (!q) return true;
+                    const fullname = `${u.prenom} ${u.nom}`.toLowerCase();
+                    return fullname.includes(q) || u.email.toLowerCase().includes(q);
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">Aucun utilisateur</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>${filtered.map(u => `<tr>
+                    <td><strong>${u.prenom} ${u.nom}</strong></td>
+                    <td>${u.email}</td>
+                    <td>
+                        <select class="form-input form-select" style="padding:6px 10px;font-size:0.8rem"
+                            onchange="applyUserRole(${u.id}, this.value)" ${u.id === user.id ? 'disabled' : ''}>
+                            ${['STUDENT', 'DIRECTOR', 'JURY', 'ADMIN'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td><span class="badge ${u.active ? 'badge-approved' : 'badge-rejected'}">${u.active ? 'Actif' : 'Inactif'}</span></td>
+                    <td>
+                        <div style="display:flex;gap:6px">
+                            <button class="btn btn-secondary btn-sm" onclick="toggleUserActive(${u.id}, ${u.active})">${u.active ? '⛔' : '✅'}</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        async function applyUserRole(id, role) {
+            if (id === user.id) {
+                showToast('Vous ne pouvez pas changer votre propre rôle', 'error');
+                return;
+            }
+            try {
+                await api.users.updateRole(id, role);
+                showToast('Rôle mis à jour', 'success');
+                loadUsers();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function toggleUserActive(id, current) {
+            if (id === user.id) {
+                showToast('Vous ne pouvez pas vous désactiver', 'error');
+                return;
+            }
+            try {
+                await api.users.updateActivation(id, !current);
+                showToast('Statut utilisateur mis à jour', 'success');
+                loadUsers();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function createStaff() {
+            const nom = document.getElementById('staff-nom').value.trim();
+            const prenom = document.getElementById('staff-prenom').value.trim();
+            const email = document.getElementById('staff-email').value.trim();
+            const password = document.getElementById('staff-password').value;
+            const role = document.getElementById('staff-role').value;
+
+            if (!nom || !prenom || !email || !password || !role) {
+                showToast('Tous les champs staff sont requis', 'error');
+                return;
+            }
+            if (password.length < 8) {
+                showToast('Mot de passe staff: minimum 8 caractères', 'error');
+                return;
+            }
+
+            try {
+                await api.users.createStaff({ nom, prenom, email, password, role });
+                showToast('Compte staff créé', 'success');
+                document.getElementById('staff-nom').value = '';
+                document.getElementById('staff-prenom').value = '';
+                document.getElementById('staff-email').value = '';
+                document.getElementById('staff-password').value = '';
+                document.getElementById('staff-role').value = 'DIRECTOR';
+                loadUsers();
+                loadDashboard();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Désactiver cet utilisateur ?')) return;
+            try {
+                await api.users.delete(id);
+                showToast('Utilisateur désactivé', 'success');
+                loadUsers();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function loadAssignData() {
+            try {
+                const [theses, directors] = await Promise.all([
+                    api.theses.getAll('?status=SUBMITTED'),
+                    api.users.getAll('DIRECTOR')
+                ]);
+                const ts = document.getElementById('assign-thesis');
+                ts.innerHTML = '<option value="">-- Choisir --</option>' + theses.map(t => `<option value="${t.id}">${t.titre} (${t.studentNom})</option>`).join('');
+                const ds = document.getElementById('assign-director');
+                ds.innerHTML = '<option value="">-- Choisir --</option>' + directors.map(d => `<option value="${d.id}">${d.prenom} ${d.nom}</option>`).join('');
+            } catch (e) { }
+        }
+
+        async function assignDirector() {
+            const thesisId = document.getElementById('assign-thesis').value;
+            const directorId = document.getElementById('assign-director').value;
+            const msg = document.getElementById('assign-msg');
+            if (!thesisId || !directorId) { showToast('Sélectionnez une thèse et un directeur', 'error'); return; }
+            try {
+                await api.theses.assignDirector(thesisId, directorId);
+                msg.innerHTML = '<div class="alert alert-success">✅ Directeur assigné avec succès !</div>';
+                loadAssignData();
+            } catch (e) { msg.innerHTML = `<div class="alert alert-error">${e.message}</div>`; }
+        }
+
+        async function loadAdminDefenses() {
+            const container = document.getElementById('admin-defenses-list');
+            try {
+                const defenses = await api.defenses.getAll();
+                if (defenses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Aucune soutenance</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Thèse</th><th>Date</th><th>Heure</th><th>Salle</th><th>Statut</th><th>Actions</th></tr></thead>
+                <tbody>${defenses.map(d => `<tr>
+                    <td><strong>${d.thesisTitre}</strong></td>
+                    <td>${d.dateDefense}</td>
+                    <td>${d.heureDebut || '—'}</td>
+                    <td>${d.salle || '—'}</td>
+                    <td>${statusBadge(d.status)}</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="deleteDefense(${d.id})">🗑️</button></td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        async function scheduleDefense() {
+            const thesisId = document.getElementById('sched-thesis').value;
+            const date = document.getElementById('sched-date').value;
+            const salle = document.getElementById('sched-salle').value;
+            const heureDebut = document.getElementById('sched-debut').value;
+            const heureFin = document.getElementById('sched-fin').value;
+            if (!thesisId || !date) { showToast('Thèse et date requis', 'error'); return; }
+            try {
+                await api.defenses.schedule({ thesisId: parseInt(thesisId), dateDefense: date, heureDebut, heureFin, salle });
+                showToast('Soutenance planifiée !', 'success');
+                closeModal('schedule-modal');
+                loadAdminDefenses();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function deleteDefense(id) {
+            if (!confirm('Supprimer cette soutenance ?')) return;
+            try {
+                await api.defenses.delete(id);
+                showToast('Soutenance supprimée', 'success');
+                loadAdminDefenses();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function searchArchive() {
+            const q = document.getElementById('archive-search').value;
+            const container = document.getElementById('archive-results');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const theses = await api.theses.getArchive(q);
+                if (theses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Aucun résultat</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Titre</th><th>Auteur</th><th>Domaine</th><th>Année</th><th>Statut</th></tr></thead>
+                <tbody>${theses.map(t => `<tr>
+                    <td><strong>${t.titre}</strong></td>
+                    <td>${t.studentNom}</td>
+                    <td>${t.domaine || '—'}</td>
+                    <td>${t.annee || '—'}</td>
+                    <td>${statusBadge(t.status)}</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        // Pre-load theses for schedule modal
+        async function loadScheduleTheses() {
+            const theses = await api.theses.getAll('?status=APPROVED');
+            document.getElementById('sched-thesis').innerHTML = '<option value="">-- Choisir --</option>' + theses.map(t => `<option value="${t.id}">${t.titre}</option>`).join('');
+        }
+        document.getElementById('schedule-modal').addEventListener('click', e => {
+            if (e.target === document.getElementById('schedule-modal')) closeModal('schedule-modal');
+        });
+        document.querySelector('[onclick="openModal(\'schedule-modal\')"]')?.addEventListener('click', loadScheduleTheses);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThèsePro — Gestion de Thèses et Mémoires</title>
+    <meta name="description" content="Plateforme universitaire de gestion des thèses et mémoires : dépôt, suivi, soutenances, archivage et vérification de plagiat.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+    <!-- Animated Background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="auth-container">
+        <div class="auth-hero">
+            <div class="logo-mark">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                    <rect width="48" height="48" rx="14" fill="url(#grad1)"/>
+                    <path d="M12 34L24 14L36 34H12Z" fill="white" opacity="0.9"/>
+                    <circle cx="24" cy="28" r="4" fill="white"/>
+                    <defs>
+                        <linearGradient id="grad1" x1="0" y1="0" x2="48" y2="48">
+                            <stop offset="0%" stop-color="#6366f1"/>
+                            <stop offset="100%" stop-color="#8b5cf6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1 class="hero-title">ThèsePro</h1>
+            <p class="hero-subtitle">Plateforme universitaire de gestion des thèses et mémoires</p>
+
+            <div class="features-grid">
+                <div class="feature-chip">
+                    <span class="chip-icon">📄</span>
+                    <span>Dépôt de travaux</span>
+                </div>
+                <div class="feature-chip">
+                    <span class="chip-icon">👨‍🏫</span>
+                    <span>Suivi directeur</span>
+                </div>
+                <div class="feature-chip">
+                    <span class="chip-icon">📅</span>
+                    <span>Planning soutenances</span>
+                </div>
+                <div class="feature-chip">
+                    <span class="chip-icon">🔍</span>
+                    <span>Archivage & Recherche</span>
+                </div>
+                <div class="feature-chip">
+                    <span class="chip-icon">🛡️</span>
+                    <span>Vérification plagiat</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Card -->
+        <div class="auth-card glass-card">
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Connexion</button>
+                <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Inscription</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="votre@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                        <button type="button" class="toggle-pwd" onclick="togglePassword('login-password')">👁</button>
+                    </div>
+                </div>
+                <div id="login-error" class="alert alert-error hidden"></div>
+                <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+                    <span class="btn-text">Se connecter</span>
+                    <span class="btn-loader hidden">⏳</span>
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nom</label>
+                        <input type="text" id="reg-nom" class="form-input" placeholder="Dupont" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Prénom</label>
+                        <input type="text" id="reg-prenom" class="form-input" placeholder="Jean" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="reg-email" class="form-input" placeholder="votre@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rôle</label>
+                    <select id="reg-role" class="form-input form-select">
+                        <option value="STUDENT">Étudiant</option>
+                    </select>
+                    <small style="display:block;margin-top:8px;color:var(--text-muted);font-size:0.78rem">
+                        Les comptes directeur, jury et admin sont gérés par l'administration.
+                    </small>
+                </div>
+                <div id="reg-error" class="alert alert-error hidden"></div>
+                <div id="reg-success" class="alert alert-success hidden"></div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <span>Créer mon compte</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

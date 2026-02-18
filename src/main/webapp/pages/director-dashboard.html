@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord Directeur — ThèsePro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">👨‍🏫</div>
+                <span class="sidebar-brand">ThèsePro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Navigation</div>
+                <a class="nav-item active" data-page="dashboard" onclick="showSection('dashboard')"><span
+                        class="nav-icon">🏠</span> Tableau de bord</a>
+                <a class="nav-item" data-page="theses" onclick="showSection('theses')"><span class="nav-icon">📄</span>
+                    Thèses supervisées</a>
+                <a class="nav-item" data-page="pending" onclick="showSection('pending')"><span class="nav-icon">⏳</span>
+                    En attente de révision</a>
+                <a class="nav-item" data-page="defenses" onclick="showSection('defenses')"><span
+                        class="nav-icon">📅</span> Soutenances</a>
+                <a class="nav-item" data-page="archive" onclick="showSection('archive')"><span
+                        class="nav-icon">🗂️</span> Archive</a>
+                <a class="nav-item" data-page="notifications" onclick="showSection('notifications')">
+                    <span class="nav-icon">🔔</span> Notifications
+                    <span class="nav-badge hidden" id="notif-badge">0</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-avatar">D</div>
+                    <div class="user-details">
+                        <div class="user-name" id="sidebar-user-name">Directeur</div>
+                        <div class="user-role" id="sidebar-user-role">Directeur de thèse</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">🚪 Déconnexion</button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="top-header">
+                <div>
+                    <div class="page-title" id="header-title">Tableau de bord</div>
+                    <div class="page-subtitle">Espace directeur de thèse</div>
+                </div>
+                <div class="header-actions">
+                    <button class="notif-btn" onclick="showSection('notifications')">🔔</button>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- DASHBOARD -->
+                <section id="section-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card" style="--stat-color:#6366f1">
+                            <span class="stat-icon">📄</span>
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-label">Thèses supervisées</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color:#f59e0b">
+                            <span class="stat-icon">⏳</span>
+                            <div class="stat-value" id="stat-pending">0</div>
+                            <div class="stat-label">En attente</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color:#10b981">
+                            <span class="stat-icon">✅</span>
+                            <div class="stat-value" id="stat-approved">0</div>
+                            <div class="stat-label">Approuvées</div>
+                        </div>
+                        <div class="stat-card" style="--stat-color:#ef4444">
+                            <span class="stat-icon">❌</span>
+                            <div class="stat-value" id="stat-rejected">0</div>
+                            <div class="stat-label">Rejetées</div>
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">⏳ Thèses en attente de révision</span></div>
+                        <div id="dashboard-pending-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- THESES SUPERVISÉES -->
+                <section id="section-theses" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">📄 Toutes mes thèses supervisées</span>
+                            <button class="btn btn-secondary btn-sm" onclick="loadMyTheses()">🔄 Actualiser</button>
+                        </div>
+                        <div id="theses-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- EN ATTENTE -->
+                <section id="section-pending" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">⏳ Thèses soumises (non assignées)</span></div>
+                        <div id="pending-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SOUTENANCES -->
+                <section id="section-defenses" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">📅 Planning des soutenances</span></div>
+                        <div id="defenses-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ARCHIVE -->
+                <section id="section-archive" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">🗂️ Archive</span></div>
+                        <div class="card-body">
+                            <div class="search-bar">
+                                <input type="text" class="search-input" id="archive-search" placeholder="Rechercher...">
+                                <button class="btn btn-primary" onclick="searchArchive()">🔍 Rechercher</button>
+                            </div>
+                            <div id="archive-results">
+                                <div class="empty-state">
+                                    <div class="empty-icon">🗂️</div>
+                                    <div class="empty-text">Lancez une recherche</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS -->
+                <section id="section-notifications" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">🔔 Notifications</span></div>
+                        <div id="notifications-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">📝 Réviser la thèse</span>
+                <button class="modal-close" onclick="closeModal('review-modal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="review-thesis-info"
+                    style="margin-bottom:16px;padding:14px;background:rgba(255,255,255,0.04);border-radius:10px;font-size:0.87rem;color:var(--text-secondary)">
+                </div>
+                <div class="form-group" style="margin-bottom:16px">
+                    <label class="form-label">Décision</label>
+                    <select id="review-status" class="form-input form-select">
+                        <option value="UNDER_REVIEW">En révision</option>
+                        <option value="APPROVED">Approuver ✅</option>
+                        <option value="REJECTED">Rejeter ❌</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Commentaires / Feedback</label>
+                    <textarea id="review-feedback" class="form-input" rows="4"
+                        placeholder="Vos commentaires pour l'étudiant..." style="resize:vertical"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('review-modal')">Annuler</button>
+                <button class="btn btn-primary" onclick="submitReview()">Soumettre la décision</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const user = getUser();
+        if (!requireAuth()) throw new Error('Not authenticated');
+        let currentReviewId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar('dashboard');
+            loadDashboard();
+        });
+
+        function showSection(name) {
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${name}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+            const titles = { dashboard: 'Tableau de bord', theses: 'Thèses supervisées', pending: 'En attente', defenses: 'Soutenances', archive: 'Archive', notifications: 'Notifications' };
+            document.getElementById('header-title').textContent = titles[name] || name;
+            if (name === 'theses') loadMyTheses();
+            if (name === 'pending') loadPending();
+            if (name === 'defenses') loadDefenses();
+            if (name === 'notifications') loadNotifications();
+        }
+
+        async function loadDashboard() {
+            try {
+                const [myTheses, allTheses] = await Promise.all([
+                    api.theses.getByDirector(user.id),
+                    api.theses.getAll('?status=SUBMITTED')
+                ]);
+                document.getElementById('stat-total').textContent = myTheses.length;
+                document.getElementById('stat-pending').textContent = myTheses.filter(t => t.status === 'UNDER_REVIEW').length;
+                document.getElementById('stat-approved').textContent = myTheses.filter(t => t.status === 'APPROVED').length;
+                document.getElementById('stat-rejected').textContent = myTheses.filter(t => t.status === 'REJECTED').length;
+                renderThesesTable(document.getElementById('dashboard-pending-list'), myTheses.filter(t => t.status === 'UNDER_REVIEW' || t.status === 'SUBMITTED'), true);
+            } catch (e) { showToast('Erreur chargement', 'error'); }
+        }
+
+        async function loadMyTheses() {
+            const container = document.getElementById('theses-list');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const theses = await api.theses.getByDirector(user.id);
+                renderThesesTable(container, theses, true);
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        async function loadPending() {
+            const container = document.getElementById('pending-list');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const theses = await api.theses.getAll('?status=SUBMITTED');
+                renderThesesTable(container, theses, true);
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        function renderThesesTable(container, theses, showActions) {
+            if (theses.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Aucune thèse</div></div>';
+                return;
+            }
+            container.innerHTML = `<table class="data-table">
+            <thead><tr><th>Titre</th><th>Étudiant</th><th>Domaine</th><th>Statut</th>${showActions ? '<th>Actions</th>' : ''}</tr></thead>
+            <tbody>${theses.map(t => `<tr>
+                <td><strong>${t.titre}</strong></td>
+                <td>${t.studentNom}</td>
+                <td>${t.domaine || '—'}</td>
+                <td>${statusBadge(t.status)}</td>
+                ${showActions ? `<td><div style="display:flex;gap:6px">
+                    <button class="btn btn-primary btn-sm" onclick="openReview(${t.id}, '${t.titre.replace(/'/g, "\\'")}')">📝 Réviser</button>
+                    ${t.fileName ? `<a href="${api.theses.downloadUrl(t.id)}" class="btn btn-secondary btn-sm" download>⬇️</a>` : ''}
+                </div></td>` : ''}
+            </tr>`).join('')}</tbody>
+        </table>`;
+        }
+
+        function openReview(id, titre) {
+            currentReviewId = id;
+            document.getElementById('review-thesis-info').innerHTML = `<strong>Thèse :</strong> ${titre}`;
+            openModal('review-modal');
+        }
+
+        async function submitReview() {
+            const status = document.getElementById('review-status').value;
+            const feedback = document.getElementById('review-feedback').value;
+            try {
+                await api.theses.updateStatus(currentReviewId, status, feedback);
+                showToast('Décision soumise avec succès', 'success');
+                closeModal('review-modal');
+                loadDashboard();
+            } catch (e) { showToast(e.message, 'error'); }
+        }
+
+        async function loadDefenses() {
+            const container = document.getElementById('defenses-list');
+            try {
+                const defenses = await api.defenses.getAll();
+                if (defenses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Aucune soutenance planifiée</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Thèse</th><th>Date</th><th>Heure</th><th>Salle</th><th>Statut</th></tr></thead>
+                <tbody>${defenses.map(d => `<tr>
+                    <td><strong>${d.thesisTitre}</strong></td>
+                    <td>${d.dateDefense}</td>
+                    <td>${d.heureDebut || '—'}</td>
+                    <td>${d.salle || '—'}</td>
+                    <td>${statusBadge(d.status)}</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        async function searchArchive() {
+            const q = document.getElementById('archive-search').value;
+            const container = document.getElementById('archive-results');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const theses = await api.theses.getArchive(q);
+                if (theses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Aucun résultat</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Titre</th><th>Auteur</th><th>Domaine</th><th>Année</th><th>Statut</th></tr></thead>
+                <tbody>${theses.map(t => `<tr>
+                    <td><strong>${t.titre}</strong></td>
+                    <td>${t.studentNom}</td>
+                    <td>${t.domaine || '—'}</td>
+                    <td>${t.annee || '—'}</td>
+                    <td>${statusBadge(t.status)}</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        async function loadNotifications() {
+            const container = document.getElementById('notifications-list');
+            try {
+                const notifs = await api.notifications.getAll();
+                if (notifs.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-text">Aucune notification</div></div>';
+                    return;
+                }
+                container.innerHTML = `<div style="padding:16px;display:flex;flex-direction:column;gap:10px">${notifs.map(n => `
+                <div style="padding:14px 16px;border-radius:10px;background:${n.read ? 'rgba(255,255,255,0.02)' : 'rgba(99,102,241,0.08)'};border:1px solid ${n.read ? 'var(--border)' : 'rgba(99,102,241,0.2)'}">
+                    <div style="font-size:0.87rem">${n.message}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:3px">${new Date(n.createdAt).toLocaleString('fr-FR')}</div>
+                </div>`).join('')}</div>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+    </script>
+</body>
+
+</html>

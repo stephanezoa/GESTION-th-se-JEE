@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning des Soutenances — ThèsePro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">📅</div>
+                <span class="sidebar-brand">ThèsePro</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Navigation</div>
+                <a class="nav-item active" data-page="calendar" onclick="showSection('calendar')"><span
+                        class="nav-icon">📅</span> Calendrier</a>
+                <a class="nav-item" data-page="list" onclick="showSection('list')"><span class="nav-icon">📋</span>
+                    Liste des soutenances</a>
+                <a class="nav-item" data-page="upcoming" onclick="showSection('upcoming')"><span
+                        class="nav-icon">⏰</span> Prochaines soutenances</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-avatar">U</div>
+                    <div class="user-details">
+                        <div class="user-name" id="sidebar-user-name">Utilisateur</div>
+                        <div class="user-role" id="sidebar-user-role">Jury</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-full btn-sm" onclick="logout()">🚪 Déconnexion</button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="top-header">
+                <div>
+                    <div class="page-title" id="header-title">Planning des Soutenances</div>
+                    <div class="page-subtitle">Calendrier des soutenances universitaires</div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="loadData()">🔄 Actualiser</button>
+                </div>
+            </header>
+
+            <div class="page-content">
+
+                <!-- CALENDAR SECTION -->
+                <section id="section-calendar">
+                    <div style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+                        <div class="content-card">
+                            <div class="card-header">
+                                <button class="btn btn-secondary btn-sm" onclick="prevMonth()">◀</button>
+                                <span class="card-title" id="cal-month-title">Février 2026</span>
+                                <button class="btn btn-secondary btn-sm" onclick="nextMonth()">▶</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="calendar-grid" id="calendar-header">
+                                    <div class="cal-day-header">Lun</div>
+                                    <div class="cal-day-header">Mar</div>
+                                    <div class="cal-day-header">Mer</div>
+                                    <div class="cal-day-header">Jeu</div>
+                                    <div class="cal-day-header">Ven</div>
+                                    <div class="cal-day-header">Sam</div>
+                                    <div class="cal-day-header">Dim</div>
+                                </div>
+                                <div class="calendar-grid" id="calendar-days" style="margin-top:4px"></div>
+                            </div>
+                        </div>
+
+                        <div class="content-card">
+                            <div class="card-header"><span class="card-title">📋 Soutenances du jour</span></div>
+                            <div id="day-defenses" style="padding:16px">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📅</div>
+                                    <div class="empty-text">Sélectionnez un jour</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-card" style="margin-top:20px">
+                        <div class="card-header"><span class="card-title">📊 Statistiques</span></div>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px">
+                            <div style="text-align:center">
+                                <div style="font-size:2rem;font-weight:800;color:var(--accent-light)" id="stat-total">0
+                                </div>
+                                <div style="font-size:0.8rem;color:var(--text-muted)">Total</div>
+                            </div>
+                            <div style="text-align:center">
+                                <div style="font-size:2rem;font-weight:800;color:#fbbf24" id="stat-planned">0</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted)">Planifiées</div>
+                            </div>
+                            <div style="text-align:center">
+                                <div style="font-size:2rem;font-weight:800;color:#34d399" id="stat-confirmed">0</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted)">Confirmées</div>
+                            </div>
+                            <div style="text-align:center">
+                                <div style="font-size:2rem;font-weight:800;color:#a78bfa" id="stat-completed">0</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted)">Terminées</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- LIST SECTION -->
+                <section id="section-list" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <span class="card-title">📋 Toutes les soutenances</span>
+                            <button class="btn btn-secondary btn-sm" onclick="loadAllDefenses()">🔄</button>
+                        </div>
+                        <div id="all-defenses-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- UPCOMING SECTION -->
+                <section id="section-upcoming" class="hidden">
+                    <div class="content-card">
+                        <div class="card-header"><span class="card-title">⏰ Prochaines soutenances</span></div>
+                        <div id="upcoming-list">
+                            <div class="empty-state">
+                                <div class="spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const user = getUser();
+        if (!requireAuth()) throw new Error('Not authenticated');
+
+        let currentDate = new Date();
+        let allDefenses = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar('calendar');
+            loadData();
+        });
+
+        function showSection(name) {
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${name}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
+            const titles = { calendar: 'Calendrier des soutenances', list: 'Liste des soutenances', upcoming: 'Prochaines soutenances' };
+            document.getElementById('header-title').textContent = titles[name] || name;
+            if (name === 'list') loadAllDefenses();
+            if (name === 'upcoming') loadUpcoming();
+        }
+
+        async function loadData() {
+            try {
+                allDefenses = await api.defenses.getAll();
+                document.getElementById('stat-total').textContent = allDefenses.length;
+                document.getElementById('stat-planned').textContent = allDefenses.filter(d => d.status === 'PLANNED').length;
+                document.getElementById('stat-confirmed').textContent = allDefenses.filter(d => d.status === 'CONFIRMED').length;
+                document.getElementById('stat-completed').textContent = allDefenses.filter(d => d.status === 'COMPLETED').length;
+                renderCalendar();
+            } catch (e) { showToast('Erreur chargement', 'error'); }
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            document.getElementById('cal-month-title').textContent = `${months[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            let startDow = firstDay.getDay(); // 0=Sun
+            startDow = startDow === 0 ? 6 : startDow - 1; // Convert to Mon=0
+
+            const today = new Date();
+            const container = document.getElementById('calendar-days');
+            container.innerHTML = '';
+
+            // Empty cells before first day
+            for (let i = 0; i < startDow; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cal-day other-month';
+                container.appendChild(cell);
+            }
+
+            // Days of month
+            for (let d = 1; d <= lastDay.getDate(); d++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const hasEvent = allDefenses.some(def => def.dateDefense === dateStr);
+                const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
+
+                const cell = document.createElement('div');
+                cell.className = `cal-day${isToday ? ' today' : ''}${hasEvent ? ' has-event' : ''}`;
+                cell.textContent = d;
+                cell.onclick = () => showDayDefenses(dateStr);
+                container.appendChild(cell);
+            }
+        }
+
+        function showDayDefenses(dateStr) {
+            const dayDefs = allDefenses.filter(d => d.dateDefense === dateStr);
+            const container = document.getElementById('day-defenses');
+            if (dayDefs.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Aucune soutenance le ${dateStr}</div></div>`;
+                return;
+            }
+            container.innerHTML = dayDefs.map(d => `
+            <div style="padding:14px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);margin-bottom:10px">
+                <div style="font-weight:600;font-size:0.9rem;margin-bottom:6px">${d.thesisTitre}</div>
+                <div style="font-size:0.8rem;color:var(--text-secondary)">
+                    🕐 ${d.heureDebut || '—'} — ${d.heureFin || '—'}<br>
+                    📍 ${d.salle || 'Salle non définie'}
+                </div>
+                <div style="margin-top:8px">${statusBadge(d.status)}</div>
+            </div>`).join('');
+        }
+
+        function prevMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        async function loadAllDefenses() {
+            const container = document.getElementById('all-defenses-list');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const defenses = await api.defenses.getAll();
+                if (defenses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Aucune soutenance</div></div>';
+                    return;
+                }
+                container.innerHTML = `<table class="data-table">
+                <thead><tr><th>Thèse</th><th>Date</th><th>Heure début</th><th>Heure fin</th><th>Salle</th><th>Statut</th><th>Jury</th></tr></thead>
+                <tbody>${defenses.map(d => `<tr>
+                    <td><strong>${d.thesisTitre}</strong></td>
+                    <td>📅 ${d.dateDefense}</td>
+                    <td>${d.heureDebut || '—'}</td>
+                    <td>${d.heureFin || '—'}</td>
+                    <td>📍 ${d.salle || '—'}</td>
+                    <td>${statusBadge(d.status)}</td>
+                    <td>${d.juryCount} membre(s)</td>
+                </tr>`).join('')}</tbody>
+            </table>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+
+        async function loadUpcoming() {
+            const container = document.getElementById('upcoming-list');
+            container.innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+            try {
+                const defenses = await api.defenses.getUpcoming();
+                if (defenses.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">⏰</div><div class="empty-text">Aucune soutenance à venir</div></div>';
+                    return;
+                }
+                container.innerHTML = `<div style="padding:16px;display:flex;flex-direction:column;gap:12px">${defenses.map(d => `
+                <div style="padding:18px;border-radius:12px;background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);display:flex;align-items:center;gap:16px">
+                    <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
+                        <div style="font-size:1.1rem;font-weight:800">${d.dateDefense.split('-')[2]}</div>
+                        <div style="font-size:0.65rem;opacity:0.8">${['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'][parseInt(d.dateDefense.split('-')[1]) - 1]}</div>
+                    </div>
+                    <div style="flex:1">
+                        <div style="font-weight:600;margin-bottom:4px">${d.thesisTitre}</div>
+                        <div style="font-size:0.82rem;color:var(--text-secondary)">🕐 ${d.heureDebut || '—'} &nbsp;|&nbsp; 📍 ${d.salle || 'Salle TBD'} &nbsp;|&nbsp; 👥 ${d.juryCount} jury</div>
+                    </div>
+                    <div>${statusBadge(d.status)}</div>
+                </div>`).join('')}</div>`;
+            } catch (e) { container.innerHTML = '<div class="empty-state"><div class="empty-text">Erreur</div></div>'; }
+        }
+    </script>
+</body>
+
+</html>
